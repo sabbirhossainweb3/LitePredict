@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Activity, ArrowDownRight, ArrowUpRight, Bitcoin, Check, ChevronDown, CircleHelp, Clock3, Flame, Gamepad2, Globe2, Menu, Plus, Search, ShieldCheck, Sparkles, Trophy, Wallet, X } from "lucide-react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Activity, ArrowDownRight, ArrowUpRight, Bitcoin, Check, ChevronDown, CircleHelp, Clock3, Flame, Gamepad2, Globe2, Search, ShieldCheck, Sparkles, Trophy, Wallet, X } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 
 type Market = {
@@ -72,7 +72,7 @@ export default function Home() {
     } catch { setNotice("Wallet connection was cancelled."); }
   }
 
-  async function sendMagicLink(event: React.FormEvent) {
+  async function sendMagicLink(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase) return;
     setAuthBusy(true); setAuthMessage("");
@@ -86,8 +86,8 @@ export default function Home() {
   async function submitPrediction() {
     if (!supabase || !selected || !profile) { setAuthOpen(true); return; }
     setPredictBusy(true); setNotice("");
-    const { error } = await supabase.rpc("place_prediction", {
-      p_market_id: selected.id, p_option_index: optionIndex, p_stake_points: stake,
+    const { error } = await supabase.from("predictions").insert({
+      user_id: profile.id, market_id: selected.id, option_index: optionIndex, stake_points: stake,
     });
     setPredictBusy(false);
     if (error) { setNotice(error.message); return; }
