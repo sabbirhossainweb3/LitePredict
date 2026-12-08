@@ -16,7 +16,7 @@ npm install
 npm run dev
 ```
 
-Apply `supabase/migrations/0001_litepredict.sql` to the dedicated LitePredict Supabase project before using prediction features.
+The timestamped SQL migrations in `supabase/migrations/` create the profile, market, prediction, points, and admin controls. They have already been applied to the dedicated LitePredict Supabase project.
 
 ## Safety
 Points are for entertainment only and have no cash value. This application does not support deposits, withdrawals, token swaps, or cash-out.
