@@ -76,9 +76,13 @@ export default function Home() {
     event.preventDefault();
     if (!supabase) return;
     setAuthBusy(true); setAuthMessage("");
-    const { error } = authMode === "signup"
-      ? await supabase.auth.signUp({ email, options: { emailRedirectTo: window.location.origin } })
-      : await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } });
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        emailRedirectTo: window.location.origin,
+        shouldCreateUser: authMode === "signup",
+      },
+    });
     setAuthMessage(error ? error.message : "Check your inbox for the secure sign-in link.");
     setAuthBusy(false);
   }
