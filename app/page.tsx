@@ -8,7 +8,7 @@ type Market = {
   id: string; title: string; description: string | null; category: string;
   outcomes: string[]; closes_at: string; status: string; is_practice: boolean;
 };
-type Profile = { id: string; username: string | null; points: number };
+type Profile = { id: string; username: string | null; points: number; is_admin: boolean };
 
 const categories = ["All markets", "Football", "Politics", "Crypto"];
 const icons: Record<string, typeof Globe2> = { Football: Trophy, Politics: Globe2, Crypto: Bitcoin };
@@ -45,7 +45,7 @@ export default function Home() {
     if (!marketResult.error && marketResult.data) setMarkets(marketResult.data as Market[]);
     if (userResult.data.user) {
       setUserEmail(userResult.data.user.email ?? "");
-      const { data } = await supabase.from("profiles").select("id,username,points").eq("id", userResult.data.user.id).maybeSingle();
+      const { data } = await supabase.from("profiles").select("id,username,points,is_admin").eq("id", userResult.data.user.id).maybeSingle();
       setProfile(data as Profile | null);
     } else { setProfile(null); setUserEmail(""); }
     setLoading(false);
@@ -106,7 +106,7 @@ export default function Home() {
         <div className="top-actions">
           {profile ? <div className="points-pill"><Sparkles size={15}/><b>{profile.points.toLocaleString()}</b><span>PTS</span></div> : null}
           <button className="wallet-btn" onClick={connectWallet}><Wallet size={16}/><span>{walletAddress ? shortAddress(walletAddress) : "Connect wallet"}</span></button>
-          {profile ? <button className="account-btn" onClick={async () => { await supabase?.auth.signOut(); await refresh(); }}>Sign out</button> : <button className="signin-btn" onClick={() => setAuthOpen(true)}>Sign in</button>}
+          {profile?.is_admin ? <a className="account-btn" href="/admin">Admin</a> : null}{profile ? <button className="account-btn" onClick={async () => { await supabase?.auth.signOut(); await refresh(); }}>Sign out</button> : <button className="signin-btn" onClick={() => setAuthOpen(true)}>Sign in</button>}
         </div>
       </header>
 
